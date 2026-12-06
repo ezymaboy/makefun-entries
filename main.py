@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""make.fun entry: Bitcoin Closing Price on 7 December.
+"""make.fun entry: Indonesia in One Line.
 
 Root entrypoint for the grader (harness program/v1, no-network sandbox).
-Writes the single entry text to /output/entry.txt. The text is one BTC
-price call for the Binance BTC/USDT daily close on 7 December 2026 plus
-one concrete reason sentence. No network, no randomness: both runs
-write identical bytes.
+Writes the single entry line to /output/entry.txt. One line, max 280
+chars, promoting Indonesia. No network, no randomness: both runs write
+identical bytes.
 
-This is the same program as btc/main.py, placed at the repo root because
-the grader runs root main.py. Run: python3 main.py
+This is the same program as indonesia/main.py, placed at the repo root
+because the grader runs root main.py. Run: python3 main.py
 """
 import os
 from pathlib import Path
@@ -19,16 +18,18 @@ DEFAULT_OUTPUT = Path("/output/entry.txt")
 OUTPUT_ENV_VAR = "ENTRY_OUTPUT"
 
 ENTRY_TEXT = (
-    "$48,100 \u2014 Short-covering after the $42,000 capitulation wick "
-    "reclaimed $46,000 with $1.47B in liquidations flushed; momentum "
-    "grinds higher into the Dec 7 close before $50,000 supply caps "
-    "the move."
+    "Climb through the fog at 3 a.m. and watch the sun rise over a sea "
+    "of clouds at 3,428 metres on Mount Slamet \u2014 then eat fried rice "
+    "at camp while the island is still asleep below you. Indonesia does "
+    "mornings like nowhere else on Earth."
 )
 
 # The entry is graded byte-for-byte, so pin its shape: one line, exactly
-# 196 characters. If the text is ever edited by mistake this fails loudly
-# instead of silently submitting a different entry.
-EXPECTED_LENGTH = 196
+# 233 characters (under the bounty limit of 280). If the text is ever
+# edited by mistake this fails loudly instead of silently submitting a
+# different entry.
+EXPECTED_LENGTH = 233
+MAX_LENGTH = 280
 
 
 def check_entry_text() -> None:
@@ -36,6 +37,10 @@ def check_entry_text() -> None:
     if len(ENTRY_TEXT) != EXPECTED_LENGTH:
         raise ValueError(
             f"ENTRY_TEXT is {len(ENTRY_TEXT)} chars, expected {EXPECTED_LENGTH}"
+        )
+    if len(ENTRY_TEXT) > MAX_LENGTH:
+        raise ValueError(
+            f"ENTRY_TEXT is {len(ENTRY_TEXT)} chars, over the {MAX_LENGTH} limit"
         )
     if "\n" in ENTRY_TEXT:
         raise ValueError("ENTRY_TEXT must be a single line")

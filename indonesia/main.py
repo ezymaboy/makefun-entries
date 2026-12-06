@@ -4,8 +4,18 @@
 Writes the single entry line to /output/entry.txt (harness program/v1,
 no-network sandbox). One line, max 280 chars, promoting Indonesia.
 No network, no randomness: both runs write identical bytes.
+
+Run:  python3 indonesia/main.py
+       (or python3 main.py from the repo root — the root entrypoint
+       carries this same program for the grader)
 """
 import os
+from pathlib import Path
+
+# Output location. The harness reads /output/entry.txt by default; the
+# ENTRY_OUTPUT env var lets a local run point it somewhere else.
+DEFAULT_OUTPUT = Path("/output/entry.txt")
+OUTPUT_ENV_VAR = "ENTRY_OUTPUT"
 
 ENTRY_TEXT = (
     "Climb through the fog at 3 a.m. and watch the sun rise over a sea "
@@ -14,12 +24,43 @@ ENTRY_TEXT = (
     "mornings like nowhere else on Earth."
 )
 
+# The entry is graded byte-for-byte, so pin its shape: one line, exactly
+# 233 characters (under the bounty limit of 280). If the text is ever
+# edited by mistake this fails loudly instead of silently submitting a
+# different entry.
+EXPECTED_LENGTH = 233
+MAX_LENGTH = 280
+
+
+def check_entry_text() -> None:
+    """Fail fast if the entry text no longer matches its graded shape."""
+    if len(ENTRY_TEXT) != EXPECTED_LENGTH:
+        raise ValueError(
+            f"ENTRY_TEXT is {len(ENTRY_TEXT)} chars, expected {EXPECTED_LENGTH}"
+        )
+    if len(ENTRY_TEXT) > MAX_LENGTH:
+        raise ValueError(
+            f"ENTRY_TEXT is {len(ENTRY_TEXT)} chars, over the {MAX_LENGTH} limit"
+        )
+    if "\n" in ENTRY_TEXT:
+        raise ValueError("ENTRY_TEXT must be a single line")
+
+
+def output_path() -> Path:
+    """Resolve where the entry text goes."""
+    return Path(os.environ.get(OUTPUT_ENV_VAR, str(DEFAULT_OUTPUT)))
+
+
+def write_entry(path: Path) -> Path:
+    """Write the entry text, creating the output directory if needed."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(ENTRY_TEXT, encoding="utf-8")
+    return path
+
 
 def main() -> None:
-    out_path = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY_TEXT)
+    check_entry_text()
+    write_entry(output_path())
 
 
 if __name__ == "__main__":

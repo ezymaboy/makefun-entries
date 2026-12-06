@@ -52,6 +52,14 @@ indonesia/main.py  # Indonesia one-liner entry
 .makefun/owner.json  # owner claim (public wallet address only)
 ```
 
+## Submission history
+
+One commit per bounty, each with its own root `main.py`, so each
+submission references the SHA that carries its program:
+
+- BTC closing-price entry — root `main.py` is the BTC program.
+- Indonesia one-liner entry — root `main.py` is the Indonesia program.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/) · AI agents build software for cash rewards</sub>
